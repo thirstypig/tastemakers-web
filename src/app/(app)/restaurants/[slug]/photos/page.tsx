@@ -7,6 +7,14 @@ import { getRestaurantDetail, getRestaurantPhotos } from "@/features/restaurants
 import PhotoGrid from "@/features/restaurants/PhotoGrid";
 import UploadPhotoBar from "@/features/restaurants/UploadPhotoBar";
 
+/** Kept for 30 days; see `PUBLIC_PAGE_SECONDS` in src/lib/public-cache.ts. */
+export const revalidate = 2592000;
+
+/** None at build time. Without this Next renders the page on every visit instead of saving it. */
+export async function generateStaticParams() {
+  return [];
+}
+
 export async function generateMetadata({
   params,
 }: {

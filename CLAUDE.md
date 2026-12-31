@@ -3,14 +3,14 @@
 ## Current status
 
 <!-- now-tldr -->
-Next.js 15 + TypeScript frontend for Tastemakers. The public app lives in the `(app)` route group on the **v2 light design system** (purple `#2A1A5E` / crimson `#C7255B` on a `#F1F1F3` canvas, Playfair Display headings + Roboto body) — home, search, cuisines, lists, restaurant detail, photos, bookmarks, profile, auth. Admin panel is separate, with its own Paper/Gruvbox themes and Supabase Google OAuth. Code is organised into **feature modules** under `src/features/` — each owns its queries, components and stylesheet. Data is read **directly from Supabase**, not through the Laravel API (see TODO-089). 488 tests green. Deployed live on Railway at **`www.tastemakersapp.com`** and the apex `tastemakersapp.com`. **`app.tastemakersapp.com` was retired 2026-08-18 — do not reintroduce it**; Railway's Hobby plan caps custom domains at 2 per service, and both are in use. (An earlier version of this line named `app.` as the live host, contradicting the Deployment section further down.)
+Next.js 15 + TypeScript frontend for Tastemakers. The public app lives in the `(app)` route group on the **v2 light design system** (purple `#2A1A5E` / crimson `#C7255B` on a `#F1F1F3` canvas, Playfair Display headings + Roboto body) — home, search, cuisines, lists, restaurant detail, photos, bookmarks, profile, auth. Admin panel is separate, with its own Paper/Gruvbox themes and Supabase Google OAuth. Code is organised into **feature modules** under `src/features/` — each owns its queries, components and stylesheet. Data is read **directly from Supabase**, not through the Laravel API (see TODO-089). 514 tests green. Deployed live on Railway at **`www.tastemakersapp.com`** and the apex `tastemakersapp.com`. **`app.tastemakersapp.com` was retired 2026-08-18 — do not reintroduce it**; Railway's Hobby plan caps custom domains at 2 per service, and both are in use. (An earlier version of this line named `app.` as the live host, contradicting the Deployment section further down.)
 <!-- /now-tldr -->
 
 <!-- DOCS:STATUS:START -->
 
 ## Current focus
 
-_Generated 2026-08-21 by `npm run docs:refresh` — do not edit between these markers._
+_Generated 2026-12-31 by `npm run docs:refresh` — do not edit between these markers._
 
 **Now:** RM-01 Finish the hosting migration · RM-02 Fix the P1 security backlog · RM-13 PostgreSQL compatibility sweep
 
@@ -47,7 +47,7 @@ npm install
 npm run dev        # starts on port 3050
 npm run build      # production build
 npm run type-check # TypeScript validation
-npx vitest run     # run 488 tests (44 test files)
+npx vitest run     # run 514 tests (46 test files)
 ```
 
 ## Project Structure
@@ -251,6 +251,16 @@ This is **TODO-089**, a known architectural divergence, not an oversight to "fix
 The only live use of `NEXT_PUBLIC_API_URL` is `restaurantImageUrl()`, which builds photo URLs
 against the API host.
 
+### Saved pages: 30 days, refreshed on a tag change
+
+Public pages are saved for 30 days (`src/lib/public-cache.ts`), because crawlers visit around the clock.
+
+- **Any new write that public pages show must call `refreshPublicPages()`.** Its paths are folder
+  paths including the `(app)` group; without the group `revalidatePath` silently does nothing.
+- **Wrap every new public query function in `failLoudly`** (`src/lib/fail-loudly.ts`). The queries
+  ignore `error`, so without it an outage is saved as Not Found for a month.
+- The iOS app and direct database edits do not trigger a refresh. Redeploying rebuilds everything.
+
 ### Reading a table: PostgREST caps every response at 1,000 rows
 
 It reports **success** while doing it, so a truncated read is indistinguishable from a
@@ -321,7 +331,7 @@ Any test for this must model the cap the way PostgREST behaves — an unranged r
 - **Runner:** Vitest (`npx vitest run`)
 - **Hook tests:** `// @vitest-environment jsdom` at top of file + `@testing-library/react`
 - **Path alias:** `vitest.config.ts` resolves `@/` → `./src/` (required for hook tests that import `@/lib/supabase`)
-- **Current suite:** 488 tests across 44 files — all green. Compare against this number before blaming your own change; verify by stashing and running on `main` rather than assuming.
+- **Current suite:** 514 tests across 46 files — all green. Compare against this number before blaming your own change; verify by stashing and running on `main` rather than assuming.
 - **Scope:** `vitest.config.ts` includes `src/**/*.test.ts`, `src/**/*.test.tsx` **and** `scripts/**/*.test.mjs`. The `.tsx` glob matters — without it a component test is silently skipped ("No test files found"), not failed.
 - **Component tests:** `// @vitest-environment jsdom` + `@testing-library/react`, and an explicit `cleanup()` in `afterEach` — automatic cleanup is not registered without `globals: true`. JSX is transformed by `@vitejs/plugin-react` in `vitest.config.ts`.
 

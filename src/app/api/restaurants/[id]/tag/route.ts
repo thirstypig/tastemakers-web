@@ -4,6 +4,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { isUniqueViolation } from "@/lib/pg-errors";
+import { refreshPublicPages } from "@/lib/public-cache";
 
 async function getSessionUser() {
   const cookieStore = await cookies();
@@ -127,6 +128,7 @@ export async function POST(
     return NextResponse.json({ ok: true, tag_id: tagId, alreadyVoted: true });
   }
 
+  refreshPublicPages();
   return NextResponse.json({ ok: true, tag_id: tagId });
 }
 
@@ -148,13 +150,15 @@ export async function DELETE(
   const body = await req.json() as { tag_id: number };
   if (!body.tag_id) return NextResponse.json({ error: "tag_id required" }, { status: 400 });
 
-  await db()
+  const { error } = await db()
     .from("restaurant_tag")
     .delete()
     .eq("restaurant_id", restaurantId)
     .eq("tag_id", body.tag_id)
     .eq("user_id", appUserId);
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
+  refreshPublicPages();
   return NextResponse.json({ ok: true });
 }
 import { supabaseUrl, supabaseAnonKey, supabaseServiceRoleKey } from "@/lib/supabase/server-env";

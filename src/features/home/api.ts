@@ -1,11 +1,14 @@
+import { unstable_cache } from "next/cache";
 import { createServerClient } from "@/lib/supabase-server";
+import { failLoudly } from "@/lib/fail-loudly";
+import { HOME_TAG, PUBLIC_PAGE_SECONDS } from "@/lib/public-cache";
 import {
   buildTagsByRestaurant,
   cityFromAddress,
   coverImage,
 } from "@/lib/api/shared";
 import { sanitizeSearchTerm } from "@/features/search/query";
-import { DEFAULT_CITY } from "@/lib/api/cities";
+import { CITIES, DEFAULT_CITY } from "@/lib/api/cities";
 import { buildSlug } from "@/lib/slug";
 import type { Restaurant, ListSummary } from "@/lib/api/types";
 
@@ -27,8 +30,7 @@ const CITY_RESTAURANT_CAP = 300;
  * segment match rather than a substring that would let "York" match
  * "New York" or a street name.
  */
-export async function getHomeData(rawCity: string): Promise<HomeData> {
-  const city = sanitizeSearchTerm(rawCity) || DEFAULT_CITY;
+const loadHomeData = failLoudly(async (city: string): Promise<HomeData> => {
   const sb = createServerClient();
 
   const { data: cityRestaurants } = await sb
@@ -143,4 +145,23 @@ export async function getHomeData(rawCity: string): Promise<HomeData> {
   }
 
   return { city, lists, recentlyTagged };
+});
+
+const savedHomeData = unstable_cache(loadHomeData, ["home-data"], {
+  revalidate: PUBLIC_PAGE_SECONDS,
+  tags: [HOME_TAG],
+});
+
+/**
+ * Home data for one city, saved for the cities in the picker.
+ *
+ * The page reads `?city=`, so Next renders it on every visit and its
+ * `revalidate` export saves nothing. Saving the data is what keeps a visit off
+ * the database. A typed-in city is not saved: visitors could invent any number
+ * of them.
+ */
+export async function getHomeData(rawCity: string): Promise<HomeData> {
+  const city = sanitizeSearchTerm(rawCity) || DEFAULT_CITY;
+  const known = (CITIES as readonly string[]).includes(city);
+  return known ? savedHomeData(city) : loadHomeData(city);
 }

@@ -1,4 +1,5 @@
 import { createServerClient } from "@/lib/supabase-server";
+import { failLoudly } from "@/lib/fail-loudly";
 import { buildTagsByRestaurant, cityFromAddress, coverImage, fetchAllPages, tasteLevel } from "./shared";
 import { levelForShare } from "@/features/tags/levels";
 import { buildSlug } from "@/lib/slug";
@@ -15,7 +16,7 @@ import type { Tastemaker, CuratedList, Restaurant, Tag } from "./types";
  */
 const KNOWN_FOR_LIMIT = 12;
 
-export async function listTastemakers(): Promise<Tastemaker[]> {
+export const listTastemakers = failLoudly(async (): Promise<Tastemaker[]> => {
   const sb = createServerClient();
 
   const { data: users } = await sb
@@ -92,7 +93,7 @@ export async function listTastemakers(): Promise<Tastemaker[]> {
       tags: [],
     };
   });
-}
+});
 
 /** Columns every tastemaker lookup selects. Kept in one place so the two
  *  lookups below cannot drift apart. */
@@ -131,7 +132,7 @@ async function resolveUsernameIgnoringCase(
   return (candidates ?? []).find((u) => u.username?.toLowerCase() === wanted) ?? null;
 }
 
-export async function getTastemaker(slug: string): Promise<Tastemaker | null> {
+export const getTastemaker = failLoudly(async (slug: string): Promise<Tastemaker | null> => {
   const sb = createServerClient();
 
   // Try username match first, then numeric id
@@ -247,6 +248,6 @@ export async function getTastemaker(slug: string): Promise<Tastemaker | null> {
     })),
     tags: knownFor,
   };
-}
+});
 
 export type { Tastemaker, CuratedList, Restaurant };

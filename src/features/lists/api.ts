@@ -1,11 +1,12 @@
 import { createServerClient } from "@/lib/supabase-server";
+import { failLoudly } from "@/lib/fail-loudly";
 import { buildTagsByRestaurant, cityFromAddress, coverImage } from "@/lib/api/shared";
 import { buildSlug } from "@/lib/slug";
 import type { CuratedList, Restaurant } from "@/lib/api/types";
 
 // ── Lists ─────────────────────────────────────────────────────────────────────
 
-export async function listLists(): Promise<CuratedList[]> {
+export const listLists = failLoudly(async (): Promise<CuratedList[]> => {
   const sb = createServerClient();
 
   const [{ data: lists }, { data: counts }, { data: users }] = await Promise.all([
@@ -39,9 +40,9 @@ export async function listLists(): Promise<CuratedList[]> {
       curatorName,
     };
   });
-}
+});
 
-export async function getList(slug: string): Promise<CuratedList | null> {
+export const getList = failLoudly(async (slug: string): Promise<CuratedList | null> => {
   const id = parseInt(slug, 10);
   if (isNaN(id)) return null;
 
@@ -112,6 +113,6 @@ export async function getList(slug: string): Promise<CuratedList | null> {
     createdAt: list.created_at ?? "",
     curatorName,
   };
-}
+});
 
 // ── Restaurants ───────────────────────────────────────────────────────────────

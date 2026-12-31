@@ -2,6 +2,18 @@ import Link from "next/link";
 
 const RELEASES = [
   {
+    v: "v11.7.0",
+    date: "2026-12-30",
+    title: "Crawlers stop waking the database",
+    items: [
+      { type: "~", text: "Public pages are saved for 30 days instead of 60 seconds. Crawlers walk the 1,388 restaurants one at a time, so a 60-second copy had nearly always expired: about 17,000 database reads in a day, around the clock. In a local test, 115 repeat visits went from 589 reads to 0." },
+      { type: "+", text: "Home and the photos page are now saved too. Home declared a 60-second window that did nothing, because the page reads ?city= and so renders on every visit." },
+      { type: "+", text: "Adding or removing a tag on the web refreshes the pages that show it straight away. Changes made in the iOS app or directly in the database can take up to 30 days, or until the next deploy." },
+      { type: "-", text: "A failed database read can no longer be saved as a Not Found page. The queries ignore errors, so an outage looked like a missing restaurant; that now raises an error and the last good copy stays up." },
+      { type: "-", text: "Removing a tag reported success even when the database refused. It now returns the error." },
+    ],
+  },
+  {
     v: "v11.6.0",
     date: "2026-08-21",
     title: "Backlog triage pass two: the shim leaked the one header that mattered",
