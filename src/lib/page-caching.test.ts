@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
+import { PAGES_SHOWING_TAGS, PUBLIC_PAGE_SECONDS } from "./public-cache";
 
 /**
  * Every public page re-queried Supabase on every request: there was not one
@@ -36,6 +37,7 @@ const CACHED_PAGES = [
   "(app)/page.tsx",
   "(app)/restaurants/page.tsx",
   "(app)/restaurants/[slug]/page.tsx",
+  "(app)/restaurants/[slug]/photos/page.tsx",
   "(app)/lists/page.tsx",
   "(app)/lists/[slug]/page.tsx",
   "(app)/cuisines/page.tsx",
@@ -51,12 +53,27 @@ const MUST_STAY_DYNAMIC = [
 ];
 
 describe("public page revalidation", () => {
+  it("both ways of changing a tag refresh the saved pages", () => {
+    // Without this a signed-in visitor's tag would not show for up to 30 days.
+    const src = readFileSync(resolve(APP, "api/restaurants/[id]/tag/route.ts"), "utf8");
+    expect(src.match(/refreshPublicPages\(\)/g)?.length).toBe(2);
+  });
+
+  it.each(PAGES_SHOWING_TAGS)("%s is a real folder path, group included", (path) => {
+    expect(existsSync(resolve(APP, `.${path}/page.tsx`)), `no page at ${path}`).toBe(true);
+  });
+
+  it("the photos page declares static params, or Next renders it on every visit", () => {
+    const src = readFileSync(resolve(APP, "(app)/restaurants/[slug]/photos/page.tsx"), "utf8");
+    expect(src).toMatch(/export async function generateStaticParams/);
+  });
+
   it.each(CACHED_PAGES)("%s declares a revalidate window", (rel) => {
     const src = readFileSync(resolve(APP, rel), "utf8");
 
     const match = src.match(/export const revalidate\s*=\s*(\d+)/);
     expect(match, `${rel} has no revalidate export`).not.toBeNull();
-    expect(Number(match![1])).toBeGreaterThan(0);
+    expect(Number(match![1]), `${rel} differs from PUBLIC_PAGE_SECONDS`).toBe(PUBLIC_PAGE_SECONDS);
   });
 
   it.each(MUST_STAY_DYNAMIC)("%s does NOT declare revalidate", (rel) => {

@@ -10,11 +10,8 @@ import { levelLabel } from "@/lib/api/shared";
 import { canonical } from "@/lib/site";
 import "@/features/tastemakers/tastemakers.css";
 
-/**
- * Regenerate at most once a minute rather than querying Supabase per request.
- * Read-only catalogue view over data that changes rarely (TODO-094).
- */
-export const revalidate = 60;
+/** Kept for 30 days; see `PUBLIC_PAGE_SECONDS` in src/lib/public-cache.ts. */
+export const revalidate = 2592000;
 
 export const metadata: Metadata = {
   title: "Tastemakers — Tastemakers",

@@ -4,16 +4,8 @@ import ListCard from "@/features/lists/ListCard";
 import { canonical } from "@/lib/site";
 
 
-/**
- * Regenerate at most once a minute rather than querying Supabase per request.
- *
- * This is a read-only catalogue view over data that changes rarely — production
- * tagging is down 98.5% and the newest tag is from 2025 — so a 60s window is
- * invisible to a visitor and removes almost all of the database load behind the
- * SEO-indexed surface. Every public page previously had NO revalidate at all
- * (TODO-094).
- */
-export const revalidate = 60;
+/** Kept for 30 days; see `PUBLIC_PAGE_SECONDS` in src/lib/public-cache.ts. */
+export const revalidate = 2592000;
 
 export const metadata: Metadata = {
   title: "Cuisines — Tastemakers",

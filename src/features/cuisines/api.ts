@@ -1,4 +1,5 @@
 import { createServerClient } from "@/lib/supabase-server";
+import { failLoudly } from "@/lib/fail-loudly";
 import { coverImage, fetchAllPages } from "@/lib/api/shared";
 
 export interface Cuisine {
@@ -9,7 +10,7 @@ export interface Cuisine {
 }
 
 /** Cuisines that actually have restaurants, most places first. */
-export async function listCuisines(limit = 40): Promise<Cuisine[]> {
+export const listCuisines = failLoudly(async (limit: number = 40): Promise<Cuisine[]> => {
   const sb = createServerClient();
 
   // Both reads are paged. PostgREST caps a response at 1,000 rows and reports no
@@ -54,4 +55,4 @@ export async function listCuisines(limit = 40): Promise<Cuisine[]> {
     .filter((c) => c.placeCount > 0)
     .sort((a, b) => b.placeCount - a.placeCount)
     .slice(0, limit);
-}
+});

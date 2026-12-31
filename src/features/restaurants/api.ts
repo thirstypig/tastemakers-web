@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { createServerClient } from "@/lib/supabase-server";
+import { failLoudly } from "@/lib/fail-loudly";
 import {
   buildTagsByRestaurant,
   cityFromAddress,
@@ -19,7 +20,7 @@ import type {
 /** How many restaurants the index and generateStaticParams cover. */
 export const LISTING_SIZE = 60;
 
-export async function listRestaurants(): Promise<Restaurant[]> {
+export const listRestaurants = failLoudly(async (): Promise<Restaurant[]> => {
   const sb = createServerClient();
 
   // Every tag row, not the first page of them. `.limit(5000)` returned 1000
@@ -113,9 +114,9 @@ export async function listRestaurants(): Promise<Restaurant[]> {
       latitude: r.lat ? parseFloat(r.lat) : undefined,
       longitude: r.lng ? parseFloat(r.lng) : undefined,
     }));
-}
+});
 
-export async function getRestaurant(id: string): Promise<Restaurant | null> {
+export const getRestaurant = failLoudly(async (id: string): Promise<Restaurant | null> => {
   const numId = parseInt(id, 10);
   if (isNaN(numId)) return null;
 
@@ -156,7 +157,7 @@ export async function getRestaurant(id: string): Promise<Restaurant | null> {
     latitude: r.lat ? parseFloat(r.lat) : undefined,
     longitude: r.lng ? parseFloat(r.lng) : undefined,
   };
-}
+});
 
 /**
  * The restaurant detail page's data, in one pass.
@@ -177,7 +178,7 @@ export async function getRestaurant(id: string): Promise<Restaurant | null> {
  * it cannot serve stale data to anyone. Purely removing a duplicate.
  */
 export const getRestaurantDetail = cache(
-  async (id: string): Promise<RestaurantDetail | null> => {
+  failLoudly(async (id: string): Promise<RestaurantDetail | null> => {
   const numId = parseInt(id, 10);
   if (isNaN(numId)) return null;
 
@@ -280,7 +281,7 @@ export const getRestaurantDetail = cache(
       .map((i) => ({ id: String(i.id), url: restaurantImageUrl(String(i.image)) })),
     onLists,
   };
-})
+}))
 
 /**
  * Absolute URL for a row in restaurant_images.
@@ -298,7 +299,7 @@ export function restaurantImageUrl(image: string): string {
 }
 
 /** Photos for one restaurant, most-hearted first. */
-export async function getRestaurantPhotos(id: string): Promise<RestaurantPhoto[]> {
+export const getRestaurantPhotos = failLoudly(async (id: string): Promise<RestaurantPhoto[]> => {
   const numId = parseInt(id, 10);
   if (isNaN(numId)) return [];
 
@@ -331,4 +332,4 @@ export async function getRestaurantPhotos(id: string): Promise<RestaurantPhoto[]
       hearts: heartsByImage.get(i.id) ?? 0,
     }))
     .sort((a, b) => b.hearts - a.hearts);
-}
+});
