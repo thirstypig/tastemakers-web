@@ -6,7 +6,7 @@ phase: null
 owner: james
 tags: []
 links: [DOC-001]
-updated: 2026-12-31
+updated: 2026-08-21
 ---
 
 # Stats
@@ -29,29 +29,33 @@ updated: 2026-12-31
 1. **TASK-21** (p1) — Foursquare credentials unset, so `/api/restaurants` returns `status:false` for every caller — including the iOS app just reconnected by the /v2/api shim. Legacy V3 deprecated 2026-05-15 and V2 Pro is now priced, so this is a vendor/cost decision. Backend todo 073. **DECIDED 2026-08-20 — migrate to Google Places** (James). Scoped in backend todos 076/077; no code written. **Call-site count corrected: 6, not 12** — the higher figure counted `config('services.foursquare.timeout')` lines. `GooglePlacesService` already covers 2 of the 3 operations and is already on the new Places API; only pagination is missing. **Blocker the scope found:** 1,385 of 1,388 rows carry Foursquare `place_id`s, and a 24-hex id passes Google's format check, so a straight swap 404s detail lookups for 99.8% of the catalogue *silently*. Tractable because `restaurantDetails` only echoes back the id it was given and reads the rest from our own DB — serving it locally removes 2 of the 6 sites with no vendor dependency.
 
 ## Code
-**260 source files · 40,849 lines of application code** across 1 repos.
-_Excludes 0 vendored files (0 lines) — chiefly the committed Metronic admin theme in the backend. Counting those inflated the figure roughly 10x._
+**2,735 source files · 99,279 lines of application code** across 5 repos.
+_Excludes 559 vendored files (429,667 lines) — chiefly the committed Metronic admin theme in the backend. Counting those inflated the figure roughly 10x._
 | Repo | Source files | Lines | Vendored (excluded) |
 |---|---:|---:|---:|
-| `tastemakers-backend` | _not available_ | — | — |
-| `tastemakers-web` | 260 | 40,849 | 0 |
-| `tastemakers-ios` | _not available_ | — | — |
-| `tastemakers-android` | _not available_ | — | — |
-| `tastemakers-marketing` | _not available_ | — | — |
+| `tastemakers-backend` | 1,961 | 35,865 | 429,181 |
+| `tastemakers-web` | 261 | 40,987 | 0 |
+| `tastemakers-ios` | 479 | 20,137 | 486 |
+| `tastemakers-android` | 14 | 416 | 0 |
+| `tastemakers-marketing` | 20 | 1,874 | 0 |
 ### By language
 | Language | Lines |
 |---|---:|
-| TypeScript | 21,575 |
-| JSON | 8,399 |
-| Markdown | 7,587 |
+| PHP | 24,616 |
+| TypeScript | 21,730 |
+| Swift | 17,940 |
+| Markdown | 16,613 |
+| JSON | 14,166 |
 | CSS | 1,909 |
-| JavaScript | 1,379 |
+| JavaScript | 1,428 |
+| HTML | 738 |
+| Kotlin | 139 |
 ## Routes
 | Surface | Count |
 |---|---:|
-| Backend API — authenticated | 0 |
-| Backend API — public | 0 |
-| Backend admin (Blade) | 0 |
+| Backend API — authenticated | 26 |
+| Backend API — public | 15 |
+| Backend admin (Blade) | 50 |
 | Web pages | 36 |
 | Web API handlers | 8 |
 ## Docs
@@ -92,4 +96,4 @@ _Excludes 0 vendored files (0 lines) — chiefly the committed Metronic admin th
 | `draft` | 7 |
 | `locked` | 1 |
 | `solved` | 1 |
-<!-- generated 2026-12-31T02:11:55.174Z by scripts/refresh-docs.mjs -->
+<!-- generated 2026-08-21T01:28:26.672Z by scripts/refresh-docs.mjs -->

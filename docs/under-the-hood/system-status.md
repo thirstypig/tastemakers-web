@@ -6,7 +6,7 @@ phase: null
 owner: james
 tags: []
 links: [DOC-001]
-updated: 2026-12-31
+updated: 2026-08-21
 ---
 
 # System status
@@ -34,7 +34,7 @@ updated: 2026-12-31
 | Firebase FCM (push) | `FCM_SERVER_KEY` | backend | ⬜ not set here |
 | Passport signing key | `PASSPORT_PRIVATE_KEY` | backend | ⬜ not set here |
 | PostHog | `NEXT_PUBLIC_POSTHOG_KEY` | web | ⬜ not set here |
-| GitHub token | `GITHUB_TOKEN` | web | ✅ configured |
+| GitHub token | `GITHUB_TOKEN` | web | ⬜ not set here |
 
 ## Deployment
 
@@ -67,4 +67,4 @@ Platform: **Railway**, project `c6fd4935-ffeb-4cd9-9185-81a941bcb6c7`, GitHub au
        - src/lib/api-probe.ts already has runCheck() with tests - reuse it
 -->
 
-<!-- generated 2026-12-31T02:11:55.174Z by scripts/refresh-docs.mjs -->
+<!-- generated 2026-08-21T01:28:26.672Z by scripts/refresh-docs.mjs -->
